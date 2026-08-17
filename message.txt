@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Para Maren 💗</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink-1: #ffeef3;
+    --pink-2: #ffd6e3;
+    --pink-3: #ffb8cf;
+    --rose: #e8496b;
+    --rose-dark: #a3294a;
+    --ink: #7a2038;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: linear-gradient(160deg, var(--pink-1), var(--pink-2) 55%, var(--pink-3));
+    font-family: "Times New Roman", Times, serif;
+  }
+
+  .decor {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .decor span {
+    position: absolute;
+    bottom: -12%;
+    opacity: 0;
+    animation-name: float;
+    animation-iteration-count: infinite;
+    animation-timing-function: linear;
+  }
+  @keyframes float {
+    0%   { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+    10%  { opacity: .85; }
+    90%  { opacity: .85; }
+    100% { transform: translateY(-125vh) translateX(var(--drift, 0px)) rotate(360deg); opacity: 0; }
+  }
+
+  .screen {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8vw 6vw;
+    opacity: 1;
+    transition: opacity .7s ease;
+  }
+  .screen.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  h1 {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--ink);
+    font-size: clamp(1.7rem, 6vw, 2.9rem);
+    line-height: 1.35;
+    max-width: 22ch;
+    margin: 0 0 clamp(1.6rem, 5vh, 3rem);
+    text-shadow: 0 2px 14px rgba(255,255,255,.65);
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.8rem;
+    position: relative;
+  }
+
+  button {
+    font-family: "Quicksand", sans-serif;
+    font-weight: 700;
+    font-style: normal;
+    font-size: 1.15rem;
+    padding: .9rem 2.5rem;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  button:focus-visible {
+    outline: 3px solid var(--rose-dark);
+    outline-offset: 3px;
+  }
+
+  #btnYes {
+    background: var(--rose);
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(163,41,74,.35);
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.07); }
+  }
+
+  #btnNo {
+    background: #fff;
+    color: var(--rose);
+    border: 2px solid var(--rose);
+    position: fixed;
+    z-index: 2;
+    touch-action: none;
+    transition: left .35s ease, top .35s ease;
+  }
+
+  .final-text {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--ink);
+    font-size: clamp(2.1rem, 7vw, 3.6rem);
+    line-height: 1.4;
+    text-shadow: 0 2px 14px rgba(255,255,255,.65);
+    margin: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .decor span { animation: none; opacity: .55; }
+    #btnYes { animation: none; }
+    #btnNo { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="decor" id="decor"></div>
+
+<div class="screen" id="screenAsk">
+  <h1>¿Quieres ser mi novia,<br>Maren?</h1>
+  <div class="buttons">
+    <button id="btnYes">Sí</button>
+    <button id="btnNo">No</button>
+  </div>
+</div>
+
+<div class="screen hidden" id="screenYes">
+  <p class="final-text">Sabia decisión,<br>My Love</p>
+</div>
+
+<script>
+  // Corazones y rosas flotando de fondo (compartido en ambas pantallas)
+  const decor = document.getElementById('decor');
+  const symbols = ['💗', '💕', '❤️', '🌹'];
+  for (let i = 0; i < 16; i++) {
+    const el = document.createElement('span');
+    el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.fontSize = (14 + Math.random() * 16) + 'px';
+    el.style.setProperty('--drift', (Math.random() * 90 - 45) + 'px');
+    el.style.animationDuration = (7 + Math.random() * 6) + 's';
+    el.style.animationDelay = (Math.random() * 10) + 's';
+    decor.appendChild(el);
+  }
+
+  // El botón "No" se escapa y nunca se deja pulsar
+  const btnNo = document.getElementById('btnNo');
+  const btnYes = document.getElementById('btnYes');
+
+  let mouseX = -9999, mouseY = -9999;
+  document.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+  });
+
+  function moveNoButton() {
+    const w = btnNo.offsetWidth || 130;
+    const h = btnNo.offsetHeight || 50;
+    const margin = 16;
+    const maxX = Math.max(margin, window.innerWidth - w - margin);
+    const maxY = Math.max(margin, window.innerHeight - h - margin);
+
+    let x, y, tries = 0;
+    do {
+      x = margin + Math.random() * (maxX - margin);
+      y = margin + Math.random() * (maxY - margin);
+      tries++;
+    } while (Math.hypot((x + w / 2) - mouseX, (y + h / 2) - mouseY) < 150 && tries < 15);
+
+    btnNo.style.left = x + 'px';
+    btnNo.style.top = y + 'px';
+  }
+
+  function initNoPosition() {
+    const rect = btnYes.getBoundingClientRect();
+    const w = btnNo.offsetWidth || 130;
+    let x = rect.right + 22;
+    const maxX = Math.max(16, window.innerWidth - w - 16);
+    x = Math.min(Math.max(x, 16), maxX);
+    btnNo.style.left = x + 'px';
+    btnNo.style.top = rect.top + 'px';
+  }
+
+  initNoPosition();
+  window.addEventListener('resize', initNoPosition);
+  new ResizeObserver(initNoPosition).observe(btnYes);
+
+  btnNo.addEventListener('mouseenter', moveNoButton);
+  btnNo.addEventListener('click', (e) => { e.preventDefault(); moveNoButton(); });
+  btnNo.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    moveNoButton();
+  }, { passive: false });
+  btnNo.addEventListener('focus', moveNoButton);
+  btnNo.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      moveNoButton();
+      btnNo.blur();
+    }
+  });
+
+  // Pasar a la pantalla del "Sí"
+  btnYes.addEventListener('click', () => {
+    document.getElementById('screenAsk').classList.add('hidden');
+    document.getElementById('screenYes').classList.remove('hidden');
+  });
+</script>
+
+</body>
+</html>
